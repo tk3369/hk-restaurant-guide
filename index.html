@@ -265,14 +265,14 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <div class="sortbox">
       <label for="sort">排序</label>
       <select id="sort">
-        <option value="default">預設（creator 次序）</option>
-        <option value="score">OpenRice 評分（高至低）</option>
+        <option value="default">Creator 次序（雅軒 → 衛詩雅 → 泰國小阮 → 其他）</option>
+        <option value="score" selected>OpenRice 評分（高至低）</option>
         <option value="rc">OpenRice 食評數（多至少）</option>
         <option value="price">價錢（平至貴）</option>
         <option value="name">店名</option>
         <option value="addr">地址</option>
       </select>
-      <button type="button" class="sortdir" id="sortdir" aria-pressed="false" disabled title="將目前排序倒轉">
+      <button type="button" class="sortdir" id="sortdir" aria-pressed="false" title="將目前排序倒轉">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16"/><path d="m3 16 4 4 4-4"/><path d="M17 20V4"/><path d="m13 8 4-4 4 4"/></svg>倒序
       </button>
     </div>
@@ -282,7 +282,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <div class="chips" id="chips" aria-label="快速篩選"></div>
   <div id="list"></div>
 
-  <div class="note"><b>出發前留意：</b>呢份清單橫跨 2019 至 2026 年嘅片——Kiki &amp; May 大部分係 2020–2021 年《街坊食神》嗰期，衛詩雅嗰啲冇發佈日期（卡上寫集數）。餐廳營業狀況隨時變，去之前撳入 OpenRice 或者打去確認一次先好出發。預設每組入面先按 creator 排：雅軒、衛詩雅、泰國小阮，之後先係 Kiki &amp; May 同大島與龍威；同一 creator 之內按條片發佈日期新至舊排。上面可以按價錢範圍篩選，亦可以改按 OpenRice 評分、食評數、價錢、店名或者地址排，撳「倒序」就調轉；揀咗排序會唔再分組，喺你篩咗嘅範圍入面一張清單過，卡上會同時寫返地區同分類。OpenRice 未有評分或者食評數嘅店，無論正序倒序都排喺最後。</div>
+  <div class="note"><b>出發前留意：</b>呢份清單橫跨 2019 至 2026 年嘅片——Kiki &amp; May 大部分係 2020–2021 年《街坊食神》嗰期，衛詩雅嗰啲冇發佈日期（卡上寫集數）。餐廳營業狀況隨時變，去之前撳入 OpenRice 或者打去確認一次先好出發。預設按 OpenRice 評分高至低排（未有評分嘅排最後）；排序亦可以揀返 creator 次序（雅軒、衛詩雅、泰國小阮，之後先係 Kiki &amp; May 同大島與龍威，同一 creator 之內按條片發佈日期新至舊），或者改按食評數、價錢、店名、地址排。上面可以按價錢範圍篩選，撳「倒序」就調轉；揀咗排序會唔再分組，喺你篩咗嘅範圍入面一張清單過，卡上會同時寫返地區同分類。OpenRice 未有評分或者食評數嘅店，無論正序倒序都排喺最後。</div>
 </div></main>
 
 <footer><div class="wrap">
@@ -308,7 +308,7 @@ let tab = 'district';
 let filter = '全部';
 let creator = 'all';
 let priceFilter = 'all';
-let sort = 'default';
+let sort = 'score';  // 預設按 OpenRice 評分高至低
 let sortReversed = false;
 const PRICE_BANDS = [
   {value:'$50以下', label:'$50以下'},
