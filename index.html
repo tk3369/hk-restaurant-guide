@@ -13,7 +13,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
 <title>香港餐廳大全：653 張 YouTube Creator 餐廳卡｜18 區・OpenRice</title>
-<meta name="description" content="雅軒、衛詩雅《衛食攻略》、泰國小阮、Kiki &amp; May、大島與龍威去過嘅香港餐廳合併成 653 張卡，覆蓋 18 區同 26 種食物分類。每張卡都連去 OpenRice 餐廳頁同 YouTube 原片，並列出原文有嘅地址或街坊，以及有嘅 OpenRice 評分同食評數；可以搜尋、按 creator／地區／菜式篩選，同按評分、食評數、店名或地址排序。">
+<meta name="description" content="雅軒、衛詩雅《衛食攻略》、泰國小阮、Kiki &amp; May、大島與龍威去過嘅香港餐廳合併成 653 張卡，覆蓋 18 區同 26 種食物分類。每張卡都連去 OpenRice 餐廳頁同 YouTube 原片，並列出原文有嘅地址或街坊，以及有嘅 OpenRice 評分同食評數；可以搜尋、按 creator／地區／菜式篩選，同按評分、食評數、價錢、店名或地址排序。">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
 <link rel="canonical" href="https://tk3369.github.io/hk-restaurant-guide/">
 <meta property="og:type" content="website">
@@ -268,6 +268,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <option value="default">預設（creator 次序）</option>
         <option value="score">OpenRice 評分（高至低）</option>
         <option value="rc">OpenRice 食評數（多至少）</option>
+        <option value="price">價錢（平至貴）</option>
         <option value="name">店名</option>
         <option value="addr">地址</option>
       </select>
@@ -277,10 +278,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </div>
   </div>
   <div class="filterrow" id="creators" aria-label="Creator 篩選"></div>
+  <div class="filterrow" id="prices" aria-label="價錢篩選"></div>
   <div class="chips" id="chips" aria-label="快速篩選"></div>
   <div id="list"></div>
 
-  <div class="note"><b>出發前留意：</b>呢份清單橫跨 2019 至 2026 年嘅片——Kiki &amp; May 大部分係 2020–2021 年《街坊食神》嗰期，衛詩雅嗰啲冇發佈日期（卡上寫集數）。餐廳營業狀況隨時變，去之前撳入 OpenRice 或者打去確認一次先好出發。預設每組入面先按 creator 排：雅軒、衛詩雅、泰國小阮，之後先係 Kiki &amp; May 同大島與龍威；同一 creator 之內按條片發佈日期新至舊排。上面亦可以改按 OpenRice 評分、食評數、店名或者地址排，撳「倒序」就調轉；揀咗排序會唔再分組，喺你篩咗嘅範圍入面一張清單過，卡上會同時寫返地區同分類。OpenRice 未有評分或者食評數嘅店，無論正序倒序都排喺最後。</div>
+  <div class="note"><b>出發前留意：</b>呢份清單橫跨 2019 至 2026 年嘅片——Kiki &amp; May 大部分係 2020–2021 年《街坊食神》嗰期，衛詩雅嗰啲冇發佈日期（卡上寫集數）。餐廳營業狀況隨時變，去之前撳入 OpenRice 或者打去確認一次先好出發。預設每組入面先按 creator 排：雅軒、衛詩雅、泰國小阮，之後先係 Kiki &amp; May 同大島與龍威；同一 creator 之內按條片發佈日期新至舊排。上面可以按價錢範圍篩選，亦可以改按 OpenRice 評分、食評數、價錢、店名或者地址排，撳「倒序」就調轉；揀咗排序會唔再分組，喺你篩咗嘅範圍入面一張清單過，卡上會同時寫返地區同分類。OpenRice 未有評分或者食評數嘅店，無論正序倒序都排喺最後。</div>
 </div></main>
 
 <footer><div class="wrap">
@@ -305,11 +307,25 @@ const CREATORS = DATA.creators.slice().sort((a,b)=>rank(a.id) - rank(b.id));
 let tab = 'district';
 let filter = '全部';
 let creator = 'all';
+let priceFilter = 'all';
 let sort = 'default';
 let sortReversed = false;
+const PRICE_BANDS = [
+  {value:'$50以下', label:'$50以下'},
+  {value:'$51-100', label:'$51–100'},
+  {value:'$101-200', label:'$101–200'},
+  {value:'$201-400', label:'$201–400'},
+  {value:'$401-800', label:'$401–800'},
+  {value:'$801以上', label:'$801以上'}
+];
+const priceRank = r => {
+  const i = PRICE_BANDS.findIndex(b=>b.value === r.price);
+  return i < 0 ? null : i;
+};
 const SORT_LABELS = {
   score: '按 OpenRice 評分排',
   rc: '按 OpenRice 食評數排',
+  price: '按價錢排（平至貴）',
   name: '按店名排',
   addr: '按地址排'
 };
@@ -317,6 +333,7 @@ const SORT_LABELS = {
 const $q = document.getElementById('q');
 const $chips = document.getElementById('chips');
 const $creators = document.getElementById('creators');
+const $prices = document.getElementById('prices');
 const $list = document.getElementById('list');
 const $count = document.getElementById('count');
 const $sort = document.getElementById('sort');
@@ -364,6 +381,13 @@ function sortItems(items){
   const cmp = {
     score: num('score', (a,b)=>((b.rc||0) - (a.rc||0)) || byName(a,b)),
     rc: num('rc', (a,b)=>((b.score||0) - (a.score||0)) || byName(a,b)),
+    price: (a,b)=>{
+      const x = priceRank(a), y = priceRank(b);
+      if(x == null && y == null) return byName(a,b);
+      if(x == null) return 1;
+      if(y == null) return -1;
+      return (x - y) * dir || ((b.score||0) - (a.score||0)) || byName(a,b);
+    },
     name: (a,b)=>collator.compare(a.n, b.n) * dir || rank(a.c) - rank(b.c),
     /* 地址原文有啲寫「香港旺角…」有啲淨係「旺角…」，排序時撇開前面嗰截，
        同一條街嘅店先會排埋一齊；卡上顯示嘅地址照舊原文。 */
@@ -381,7 +405,11 @@ function showTab(t){
   });
   render();
 }
-function pool(){ return creator === 'all' ? restaurants : restaurants.filter(r=>r.c === creator); }
+function pool(){
+  return restaurants.filter(r=>
+    (creator === 'all' || r.c === creator) &&
+    (priceFilter === 'all' || r.price === priceFilter));
+}
 function groups(){
   const rs = pool();
   if(tab === 'district'){
@@ -428,6 +456,27 @@ function renderCreators(){
   }
 }
 
+function renderPrices(){
+  $prices.innerHTML = '<span class="flabel">價錢</span>';
+  const base = creator === 'all' ? restaurants : restaurants.filter(r=>r.c === creator);
+  const mk = (value, label, count) => {
+    const b = document.createElement('button');
+    const on = priceFilter === value;
+    b.className = 'chip' + (on ? ' active' : '');
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.textContent = label + ' (' + count + ')';
+    b.addEventListener('click', ()=>{
+      priceFilter = on && value !== 'all' ? 'all' : value;
+      render();
+    });
+    $prices.appendChild(b);
+  };
+  mk('all', '全部', base.length);
+  for(const band of PRICE_BANDS){
+    mk(band.value, band.label, base.filter(r=>r.price === band.value).length);
+  }
+}
+
 function card(r, flat){
   const c = CREATORS.find(x=>x.id === r.c);
   let h = '<article class="card"><h4>' + esc(r.n) + '</h4>'
@@ -454,6 +503,7 @@ function card(r, flat){
 
 function render(){
   renderCreators();
+  renderPrices();
   const q = $q.value.trim();
   const gs = groups();
   $chips.innerHTML = '';
@@ -504,7 +554,7 @@ function render(){
     b.addEventListener('click', ()=>{ creator = b.dataset.creator; filter = '全部'; render();
       window.scrollTo({top: document.querySelector('.toolbar').offsetTop - 70, behavior:'smooth'}); });
   });
-  $count.innerHTML = (q || filter !== '全部' || creator !== 'all')
+  $count.innerHTML = (q || filter !== '全部' || creator !== 'all' || priceFilter !== 'all')
     ? '顯示 <b>' + shown + '</b> / ' + restaurants.length + ' 間'
     : '共 <b>' + restaurants.length + '</b> 間';
 }
